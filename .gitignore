@@ -1,0 +1,6 @@
+# Secrets - never commit. Contains the real Honeycomb API key / ingest token.
+.env
+
+# Editor / OS noise
+.DS_Store
+*.swp

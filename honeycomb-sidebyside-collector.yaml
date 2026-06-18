@@ -1,0 +1,86 @@
+# Cowork OTEL → one collector → two Honeycomb datasets (raw + redacted)
+# Same prompt.id lands in both datasets so you can view them side by side.
+#
+# Cloud Run note: this listens on :8080 because Cloud Run routes 443 -> $PORT (8080).
+# Running locally instead? change the receiver endpoint to 0.0.0.0:4318.
+
+extensions:
+  # App-layer auth: the collector itself rejects any POST whose
+  # Authorization header doesn't match this token. Cloud Run IAM is left
+  # open (Cowork can't present a Google identity token), so THIS is the gate.
+  bearertokenauth:
+    token: ${env:OTEL_INGEST_TOKEN}
+
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:8080      # local: 0.0.0.0:4318
+        auth:
+          authenticator: bearertokenauth
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 256
+  batch: {}
+
+  # RAW branch: tag only, change nothing
+  attributes/tag_raw:
+    actions:
+      - key: redaction.state
+        value: "raw"
+        action: upsert
+
+  # Modern Honeycomb names datasets from service.name and ignores the
+  # x-honeycomb-dataset header for logs. So we set service.name per pipeline
+  # to land raw vs redacted in separate datasets.
+  resource/name_raw:
+    attributes:
+      - key: service.name
+        value: cowork-raw
+        action: upsert
+  resource/name_redacted:
+    attributes:
+      - key: service.name
+        value: cowork-redacted
+        action: upsert
+
+  # REDACTED branch: strip the sensitive fields, then tag
+  attributes/redact:
+    actions:
+      - key: prompt            # full prompt text
+        action: delete
+      - key: tool_input        # file paths, URLs, command args
+        action: delete
+      - key: tool_parameters   # tool/MCP parameters
+        action: delete
+      - key: user.email        # keep correlatable but not readable
+        action: hash
+      - key: redaction.state
+        value: "redacted"
+        action: upsert
+
+exporters:
+  otlphttp/raw:
+    endpoint: https://api.honeycomb.io
+    headers:
+      x-honeycomb-team: ${env:HONEYCOMB_API_KEY}
+      x-honeycomb-dataset: cowork-raw
+  otlphttp/redacted:
+    endpoint: https://api.honeycomb.io
+    headers:
+      x-honeycomb-team: ${env:HONEYCOMB_API_KEY}
+      x-honeycomb-dataset: cowork-redacted
+
+service:
+  extensions: [bearertokenauth]
+  pipelines:
+    logs/raw:
+      receivers: [otlp]
+      processors: [memory_limiter, attributes/tag_raw, resource/name_raw, batch]
+      exporters: [otlphttp/raw]
+    logs/redacted:
+      receivers: [otlp]
+      processors: [memory_limiter, attributes/redact, resource/name_redacted, batch]
+      exporters: [otlphttp/redacted]
