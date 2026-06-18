@@ -11,6 +11,11 @@ datasets at once**:
 The same `prompt.id` lands in both datasets, so you can pull up a redacted event
 and its raw counterpart side by side.
 
+> **Setting this up?** Follow the step-by-step [**deployment runbook**](./docs/RUNBOOK.md) -
+> a ~30-minute, copy-paste guide to deploying the collector on Google Cloud Run,
+> wiring up Honeycomb, pointing Cowork at it, and verifying the side-by-side
+> datasets. Includes troubleshooting and teardown.
+
 ## Why
 
 We want full-fidelity telemetry for debugging, but we don't want sensitive
@@ -88,11 +93,16 @@ Run, supplying `HONEYCOMB_API_KEY` and `OTEL_INGEST_TOKEN` as service
 environment variables / secrets. Cloud Run sends traffic to `$PORT` (`8080`),
 which the receiver already listens on.
 
+For a complete, copy-paste walkthrough (secrets, deploy command, pointing Cowork
+at the endpoint, verification, and troubleshooting), see the
+[**deployment runbook**](./docs/RUNBOOK.md).
+
 ## Files
 
 - `honeycomb-sidebyside-collector.yaml` - the collector pipeline definition.
 - `Dockerfile` - packages the config into the contrib collector image.
 - `.env.example` - template for required environment variables.
+- [`docs/RUNBOOK.md`](./docs/RUNBOOK.md) - step-by-step Cloud Run + Honeycomb deployment guide.
 
 ## License
 
