@@ -44,9 +44,11 @@ Access to each dataset can then be governed independently in Honeycomb.
   `Authorization` header doesn't match `OTEL_INGEST_TOKEN` is rejected. Cloud Run
   IAM is left open because Cowork can't present a Google identity token, so the
   bearer token *is* the gate.
-- **Dataset naming:** Modern Honeycomb names log datasets from `service.name` and
-  ignores the `x-honeycomb-dataset` header for logs. So each pipeline sets
-  `service.name` (`cowork-raw` / `cowork-redacted`) to land in separate datasets.
+- **Dataset naming:** Each pipeline routes to its own dataset two ways for safety -
+  it sets `service.name` (`cowork-raw` / `cowork-redacted`) and the matching
+  `x-honeycomb-dataset` header. In Honeycomb Environments mode, `service.name`
+  takes precedence for logs; in Classic mode, the `x-honeycomb-dataset` header is
+  required. Setting both means routing works in either mode.
 
 Everything is defined in [`honeycomb-sidebyside-collector.yaml`](./honeycomb-sidebyside-collector.yaml).
 
@@ -91,3 +93,7 @@ which the receiver already listens on.
 - `honeycomb-sidebyside-collector.yaml` - the collector pipeline definition.
 - `Dockerfile` - packages the config into the contrib collector image.
 - `.env.example` - template for required environment variables.
+
+## License
+
+[MIT](./LICENSE) © 2026 MetaProp Labs
