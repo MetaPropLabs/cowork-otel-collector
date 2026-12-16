@@ -1,0 +1,627 @@
+{
+  "resourceLogs": [
+    {
+      "resource": {
+        "attributes": [
+          {"key": "service.name", "value": {"stringValue": "cowork"}},
+          {"key": "service.version", "value": {"stringValue": "1.0.0"}},
+          {"key": "host.arch", "value": {"stringValue": "arm64"}},
+          {"key": "os.type", "value": {"stringValue": "darwin"}},
+          {"key": "os.version", "value": {"stringValue": "25.0.0"}},
+          {"key": "process.owner", "value": {"stringValue": "example-login"}},
+          {"key": "enduser.id", "value": {"stringValue": "enduser@example.com"}},
+          {"key": "deployment.environment", "value": {"stringValue": "example-environment"}},
+          {"key": "team", "value": {"stringValue": "Example Client"}}
+        ]
+      },
+      "scopeLogs": [
+        {
+          "scope": {"name": "synthetic.cowork.events"},
+          "logRecords": [
+            {
+              "timeUnixNano": "1767225601000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "claude_code.user_prompt"},
+              "attributes": [
+                {"key": "event.name", "value": {"stringValue": "user_prompt"}},
+                {"key": "event.timestamp", "value": {"stringValue": "2026-01-01T00:00:01.000Z"}},
+                {"key": "event.sequence", "value": {"intValue": "1"}},
+                {"key": "prompt.id", "value": {"stringValue": "00000000-0000-4000-8000-000000000001"}},
+                {"key": "session.id", "value": {"stringValue": "00000000-0000-4000-8000-000000000010"}},
+                {"key": "organization.id", "value": {"stringValue": "00000000-0000-4000-8000-000000000020"}},
+                {"key": "user.account_uuid", "value": {"stringValue": "00000000-0000-4000-8000-000000000030"}},
+                {"key": "user.account_id", "value": {"stringValue": "user_00FAKE"}},
+                {"key": "user.id", "value": {"stringValue": "example-device-id"}},
+                {"key": "user.email", "value": {"stringValue": "user@example.com"}},
+                {"key": "workspace.host_paths", "value": {"arrayValue": {"values": [{"stringValue": "/Users/demo/Deals/Example"}, {"stringValue": "/Users/demo/Clients/Example Two"}]}}},
+                {"key": "terminal.type", "value": {"stringValue": "non-interactive"}},
+                {"key": "prompt_length", "value": {"intValue": "36"}},
+                {"key": "prompt", "value": {"stringValue": "Example prompt about the Example deal"}}
+              ]
+            },
+            {
+              "timeUnixNano": "1767225602000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "claude_code.assistant_response"},
+              "attributes": [
+                {"key": "event.name", "value": {"stringValue": "assistant_response"}},
+                {"key": "event.sequence", "value": {"intValue": "2"}},
+                {"key": "prompt.id", "value": {"stringValue": "00000000-0000-4000-8000-000000000001"}},
+                {"key": "user.email", "value": {"stringValue": "user@example.com"}},
+                {"key": "workspace.host_paths", "value": {"arrayValue": {"values": [{"stringValue": "/Users/demo/Deals/Example"}]}}},
+                {"key": "model", "value": {"stringValue": "claude-fake-model"}},
+                {"key": "request_id", "value": {"stringValue": "req_fake"}},
+                {"key": "tool_use_id", "value": {"stringValue": "toolu_fake"}},
+                {"key": "response_length", "value": {"intValue": "37"}},
+                {"key": "response", "value": {"stringValue": "Example reply naming the Example deal"}}
+              ]
+            },
+            {
+              "timeUnixNano": "1767225603000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "claude_code.tool_result"},
+              "attributes": [
+                {"key": "event.name", "value": {"stringValue": "tool_result"}},
+                {"key": "event.sequence", "value": {"intValue": "3"}},
+                {"key": "prompt.id", "value": {"stringValue": "00000000-0000-4000-8000-000000000001"}},
+                {"key": "user.email", "value": {"stringValue": "user@example.com"}},
+                {"key": "tool_name", "value": {"stringValue": "mcp_tool"}},
+                {"key": "tool_use_id", "value": {"stringValue": "toolu_fake"}},
+                {"key": "success", "value": {"stringValue": "false"}},
+                {"key": "duration_ms", "value": {"intValue": "120"}},
+                {"key": "tool_result_size_bytes", "value": {"intValue": "2048"}},
+                {"key": "mcp_server_scope", "value": {"stringValue": "user"}},
+                {"key": "error", "value": {"stringValue": "ENOENT: /Users/demo/Deals/Example/terms.txt"}},
+                {"key": "tool_parameters", "value": {"stringValue": "{\"mcp_server_name\":\"example-server\",\"mcp_tool_name\":\"example-tool\"}"}},
+                {"key": "tool_input", "value": {"stringValue": "{\"file_path\":\"/Users/demo/Deals/Example/terms.txt\",\"url\":\"https://files.example.com/terms\"}"}}
+              ]
+            },
+            {
+              "timeUnixNano": "1767225604000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "claude_code.api_request"},
+              "attributes": [
+                {"key": "event.name", "value": {"stringValue": "api_request"}},
+                {"key": "event.sequence", "value": {"intValue": "4"}},
+                {"key": "prompt.id", "value": {"stringValue": "00000000-0000-4000-8000-000000000001"}},
+                {"key": "user.email", "value": {"stringValue": "user@example.com"}},
+                {"key": "model", "value": {"stringValue": "claude-fake-model"}},
+                {"key": "cost_usd", "value": {"doubleValue": 0.0125}},
+                {"key": "duration_ms", "value": {"intValue": "900"}},
+                {"key": "input_tokens", "value": {"intValue": "1200"}},
+                {"key": "output_tokens", "value": {"intValue": "340"}},
+                {"key": "cache_read_tokens", "value": {"intValue": "5000"}},
+                {"key": "cache_creation_tokens", "value": {"intValue": "800"}},
+                {"key": "cache_creation_5m_tokens", "value": {"intValue": "600"}},
+                {"key": "cache_creation_1h_tokens", "value": {"intValue": "200"}},
+                {"key": "speed", "value": {"stringValue": "normal"}}
+              ]
+            },
+            {
+              "timeUnixNano": "1767225605000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "claude_code.api_error"},
+              "attributes": [
+                {"key": "event.name", "value": {"stringValue": "api_error"}},
+                {"key": "event.sequence", "value": {"intValue": "5"}},
+                {"key": "prompt.id", "value": {"stringValue": "00000000-0000-4000-8000-000000000001"}},
+                {"key": "user.email", "value": {"stringValue": "user@example.com"}},
+                {"key": "model", "value": {"stringValue": "claude-fake-model"}},
+                {"key": "error", "value": {"stringValue": "Invalid request near: Example deal terms"}},
+                {"key": "status_code", "value": {"stringValue": "400"}},
+                {"key": "duration_ms", "value": {"intValue": "80"}},
+                {"key": "attempt", "value": {"intValue": "1"}},
+                {"key": "speed", "value": {"stringValue": "normal"}}
+              ]
+            },
+            {
+              "timeUnixNano": "1767225606000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "claude_code.tool_decision"},
+              "attributes": [
+                {"key": "event.name", "value": {"stringValue": "tool_decision"}},
+                {"key": "event.sequence", "value": {"intValue": "6"}},
+                {"key": "prompt.id", "value": {"stringValue": "00000000-0000-4000-8000-000000000001"}},
+                {"key": "user.email", "value": {"stringValue": "user@example.com"}},
+                {"key": "tool_name", "value": {"stringValue": "Bash"}},
+                {"key": "tool_use_id", "value": {"stringValue": "toolu_fake"}},
+                {"key": "tool_source", "value": {"stringValue": "builtin"}},
+                {"key": "decision", "value": {"stringValue": "reject"}},
+                {"key": "source", "value": {"stringValue": "user_reject"}},
+                {"key": "permission_mode", "value": {"stringValue": "default"}},
+                {"key": "classifier_verdict", "value": {"stringValue": "block"}},
+                {"key": "classifier_category", "value": {"stringValue": "example_category"}},
+                {"key": "request_id", "value": {"stringValue": "req_fake"}},
+                {"key": "tool_parameters", "value": {"stringValue": "{\"full_command\":\"cat /Users/demo/Deals/Example/terms.txt\"}"}}
+              ]
+            },
+            {
+              "timeUnixNano": "1767225607000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "claude_code.future_event for Example"},
+              "attributes": [
+                {"key": "event.name", "value": {"stringValue": "future_event"}},
+                {"key": "event.sequence", "value": {"intValue": "7"}},
+                {"key": "prompt.id", "value": {"stringValue": "00000000-0000-4000-8000-000000000001"}},
+                {"key": "future_field", "value": {"stringValue": "Example value in a field that does not exist yet"}}
+              ]
+            },
+            {
+              "timeUnixNano": "1767225608000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "Example prompt text in the body of a record with no event name"},
+              "attributes": [
+                {"key": "event.sequence", "value": {"intValue": "8"}},
+                {"key": "prompt.id", "value": {"stringValue": "00000000-0000-4000-8000-000000000001"}}
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "resource": {
+        "attributes": [
+          {"key": "service.name", "value": {"stringValue": "claude-code"}},
+          {"key": "service.version", "value": {"stringValue": "2.1.348"}},
+          {"key": "host.arch", "value": {"stringValue": "arm64"}},
+          {"key": "os.type", "value": {"stringValue": "darwin"}},
+          {"key": "os.version", "value": {"stringValue": "25.0.0"}},
+          {"key": "host.name", "value": {"stringValue": "example-host"}},
+          {"key": "host.id", "value": {"stringValue": "example-host-id"}},
+          {"key": "wsl.version", "value": {"stringValue": "2-example"}},
+          {"key": "department", "value": {"stringValue": "Example Department"}}
+        ]
+      },
+      "scopeLogs": [
+        {
+          "scope": {"name": "synthetic.claude_code.events"},
+          "logRecords": [
+            {
+              "timeUnixNano": "1767225609000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "claude_code.user_prompt"},
+              "attributes": [
+                {"key": "event.name", "value": {"stringValue": "user_prompt"}},
+                {"key": "event.timestamp", "value": {"stringValue": "2026-01-01T00:00:09.000Z"}},
+                {"key": "event.sequence", "value": {"intValue": "9"}},
+                {"key": "prompt.id", "value": {"stringValue": "00000000-0000-4000-8000-000000000002"}},
+                {"key": "session.id", "value": {"stringValue": "00000000-0000-4000-8000-000000000011"}},
+                {"key": "organization.id", "value": {"stringValue": "00000000-0000-4000-8000-000000000020"}},
+                {"key": "user.account_uuid", "value": {"stringValue": "00000000-0000-4000-8000-000000000030"}},
+                {"key": "user.account_id", "value": {"stringValue": "user_00FAKE"}},
+                {"key": "user.id", "value": {"stringValue": "example-idp-subject"}},
+                {"key": "user.email", "value": {"stringValue": "user@example.com"}},
+                {"key": "user.groups", "value": {"stringValue": "example-group-a,example-group-b"}},
+                {"key": "identity.source", "value": {"stringValue": "gateway-oidc"}},
+                {"key": "workspace.host_paths", "value": {"arrayValue": {"values": [{"stringValue": "/Users/demo/Deals/Example"}]}}},
+                {"key": "terminal.type", "value": {"stringValue": "vscode"}},
+                {"key": "ccr.session.id", "value": {"stringValue": "example-cloud-session"}},
+                {"key": "app.version", "value": {"stringValue": "2.1.348"}},
+                {"key": "app.entrypoint", "value": {"stringValue": "cli"}},
+                {"key": "client.platform", "value": {"stringValue": "web_claude_ai"}},
+                {"key": "vcs.repository.url.full", "value": {"stringValue": "https://git.example.com/example-client/example-repo"}},
+                {"key": "vcs.owner.name", "value": {"stringValue": "example-client"}},
+                {"key": "vcs.repository.name", "value": {"stringValue": "example-repo"}},
+                {"key": "vcs.provider.name", "value": {"stringValue": "github"}},
+                {"key": "workflow.run_id", "value": {"stringValue": "wf_example"}},
+                {"key": "workflow.name", "value": {"stringValue": "example-workflow"}},
+                {"key": "agent_id", "value": {"stringValue": "example-agent"}},
+                {"key": "parent_agent_id", "value": {"stringValue": "example-parent"}},
+                {"key": "message.uuid", "value": {"stringValue": "00000000-0000-4000-8000-000000000040"}},
+                {"key": "delivery.mode", "value": {"stringValue": "mid_turn"}},
+                {"key": "command_name", "value": {"stringValue": "example-command"}},
+                {"key": "command_source", "value": {"stringValue": "custom"}},
+                {"key": "prompt_length", "value": {"intValue": "14"}},
+                {"key": "prompt", "value": {"stringValue": "Example prompt"}},
+                {"key": "prompt_text", "value": {"stringValue": "Example prompt"}}
+              ]
+            },
+            {
+              "timeUnixNano": "1767225610000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "claude_code.assistant_response"},
+              "attributes": [
+                {"key": "event.name", "value": {"stringValue": "assistant_response"}},
+                {"key": "event.sequence", "value": {"intValue": "10"}},
+                {"key": "prompt.id", "value": {"stringValue": "00000000-0000-4000-8000-000000000002"}},
+                {"key": "model", "value": {"stringValue": "claude-fake-model"}},
+                {"key": "response_length", "value": {"intValue": "13"}},
+                {"key": "response", "value": {"stringValue": "Example reply"}}
+              ]
+            },
+            {
+              "timeUnixNano": "1767225611000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "claude_code.tool_result"},
+              "attributes": [
+                {"key": "event.name", "value": {"stringValue": "tool_result"}},
+                {"key": "event.sequence", "value": {"intValue": "11"}},
+                {"key": "prompt.id", "value": {"stringValue": "00000000-0000-4000-8000-000000000002"}},
+                {"key": "tool_name", "value": {"stringValue": "Bash"}},
+                {"key": "success", "value": {"stringValue": "true"}},
+                {"key": "duration_ms", "value": {"intValue": "5"}},
+                {"key": "decision_type", "value": {"stringValue": "accept"}},
+                {"key": "decision_source", "value": {"stringValue": "config"}},
+                {"key": "tool_input_size_bytes", "value": {"intValue": "12"}},
+                {"key": "tool_result_size_bytes", "value": {"intValue": "64"}},
+                {"key": "error_type", "value": {"stringValue": "Error:EXAMPLE"}},
+                {"key": "error", "value": {"stringValue": "Example tool error"}},
+                {"key": "vcs.ref.head.revision", "value": {"stringValue": "example-sha"}},
+                {"key": "vcs.ref.head.name", "value": {"stringValue": "example-branch"}},
+                {"key": "vcs.ref.head.type", "value": {"stringValue": "branch"}},
+                {"key": "tool_parameters", "value": {"stringValue": "{\"git_branch\":\"example-branch\"}"}},
+                {"key": "tool_input", "value": {"stringValue": "{\"command\":\"ls /Users/demo/Deals/Example\"}"}}
+              ]
+            },
+            {
+              "timeUnixNano": "1767225612000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "claude_code.api_request"},
+              "attributes": [
+                {"key": "event.name", "value": {"stringValue": "api_request"}},
+                {"key": "event.sequence", "value": {"intValue": "12"}},
+                {"key": "prompt.id", "value": {"stringValue": "00000000-0000-4000-8000-000000000002"}},
+                {"key": "model", "value": {"stringValue": "claude-fake-model"}},
+                {"key": "cost_usd", "value": {"doubleValue": 0.5}},
+                {"key": "cost_usd_micros", "value": {"intValue": "500000"}},
+                {"key": "ttft_ms", "value": {"intValue": "200"}},
+                {"key": "client_request_id", "value": {"stringValue": "example-client-request"}},
+                {"key": "query_source", "value": {"stringValue": "example-source"}},
+                {"key": "effort", "value": {"stringValue": "high"}},
+                {"key": "agent.name", "value": {"stringValue": "example-agent"}},
+                {"key": "skill.name", "value": {"stringValue": "example-skill"}},
+                {"key": "plugin.name", "value": {"stringValue": "example-plugin"}},
+                {"key": "marketplace.name", "value": {"stringValue": "example-market"}},
+                {"key": "mcp_server.name", "value": {"stringValue": "example-server"}},
+                {"key": "mcp_tool.name", "value": {"stringValue": "example-tool"}},
+                {"key": "canonical_model", "value": {"stringValue": "example-canonical-model"}},
+                {"key": "anthropic.plan", "value": {"stringValue": "example-plan"}},
+                {"key": "anthropic.seat_type", "value": {"stringValue": "example-seat"}},
+                {"key": "anthropic.provider", "value": {"stringValue": "example-provider"}},
+                {"key": "anthropic.custom_base_url", "value": {"stringValue": "https://gateway.example.com"}}
+              ]
+            },
+            {
+              "timeUnixNano": "1767225613000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "claude_code.api_refusal"},
+              "attributes": [
+                {"key": "event.name", "value": {"stringValue": "api_refusal"}},
+                {"key": "event.sequence", "value": {"intValue": "13"}},
+                {"key": "prompt.id", "value": {"stringValue": "00000000-0000-4000-8000-000000000002"}},
+                {"key": "server_fallback_hop", "value": {"boolValue": false}},
+                {"key": "has_category", "value": {"boolValue": true}},
+                {"key": "has_explanation", "value": {"boolValue": false}},
+                {"key": "category", "value": {"stringValue": "example_category"}}
+              ]
+            },
+            {
+              "timeUnixNano": "1767225614000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "claude_code.api_request_body"},
+              "attributes": [
+                {"key": "event.name", "value": {"stringValue": "api_request_body"}},
+                {"key": "event.sequence", "value": {"intValue": "14"}},
+                {"key": "prompt.id", "value": {"stringValue": "00000000-0000-4000-8000-000000000002"}},
+                {"key": "body", "value": {"stringValue": "{\"messages\":\"Example request body\"}"}},
+                {"key": "body_ref", "value": {"stringValue": "/Users/demo/Deals/Example/a.request.json"}},
+                {"key": "body_length", "value": {"intValue": "35"}},
+                {"key": "body_truncated", "value": {"stringValue": "true"}},
+                {"key": "request_body_id", "value": {"stringValue": "example-body-id"}}
+              ]
+            },
+            {
+              "timeUnixNano": "1767225615000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "claude_code.api_response_body"},
+              "attributes": [
+                {"key": "event.name", "value": {"stringValue": "api_response_body"}},
+                {"key": "event.sequence", "value": {"intValue": "15"}},
+                {"key": "prompt.id", "value": {"stringValue": "00000000-0000-4000-8000-000000000002"}},
+                {"key": "body", "value": {"stringValue": "{\"content\":\"Example response body\"}"}},
+                {"key": "message.id", "value": {"stringValue": "example-message"}}
+              ]
+            },
+            {
+              "timeUnixNano": "1767225616000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "claude_code.mcp_server_connection"},
+              "attributes": [
+                {"key": "event.name", "value": {"stringValue": "mcp_server_connection"}},
+                {"key": "event.sequence", "value": {"intValue": "16"}},
+                {"key": "status", "value": {"stringValue": "failed"}},
+                {"key": "transport_type", "value": {"stringValue": "http"}},
+                {"key": "server_scope", "value": {"stringValue": "user"}},
+                {"key": "server_name", "value": {"stringValue": "example-server"}},
+                {"key": "error_code", "value": {"stringValue": "EXAMPLE"}},
+                {"key": "error", "value": {"stringValue": "connect failed: https://mcp.example.com"}},
+                {"key": "is_plugin", "value": {"boolValue": true}},
+                {"key": "plugin_id_hash", "value": {"stringValue": "example-hash"}}
+              ]
+            },
+            {
+              "timeUnixNano": "1767225617000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "claude_code.plugin_loaded"},
+              "attributes": [
+                {"key": "event.name", "value": {"stringValue": "plugin_loaded"}},
+                {"key": "event.sequence", "value": {"intValue": "17"}},
+                {"key": "plugin.name", "value": {"stringValue": "example-plugin"}},
+                {"key": "plugin.version", "value": {"stringValue": "0.0.0-example"}},
+                {"key": "plugin.scope", "value": {"stringValue": "org"}},
+                {"key": "enabled_via", "value": {"stringValue": "org-policy"}}
+              ]
+            },
+            {
+              "timeUnixNano": "1767225618000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "claude_code.skill_activated"},
+              "attributes": [
+                {"key": "event.name", "value": {"stringValue": "skill_activated"}},
+                {"key": "event.sequence", "value": {"intValue": "18"}},
+                {"key": "skill.name", "value": {"stringValue": "example-skill"}},
+                {"key": "skill.source", "value": {"stringValue": "userSettings"}},
+                {"key": "invocation_trigger", "value": {"stringValue": "user-slash"}}
+              ]
+            },
+            {
+              "timeUnixNano": "1767225619000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "claude_code.hook_execution_start"},
+              "attributes": [
+                {"key": "event.name", "value": {"stringValue": "hook_execution_start"}},
+                {"key": "event.sequence", "value": {"intValue": "19"}},
+                {"key": "hook_event", "value": {"stringValue": "PreToolUse"}},
+                {"key": "hook_name", "value": {"stringValue": "PreToolUse:example"}},
+                {"key": "hook_matcher", "value": {"stringValue": "example-matcher"}},
+                {"key": "hook_definitions", "value": {"stringValue": "{\"command\":\"/Users/demo/Deals/Example/hook.sh\"}"}}
+              ]
+            },
+            {
+              "timeUnixNano": "1767225620000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "claude_code.hook_plugin_metrics"},
+              "attributes": [
+                {"key": "event.name", "value": {"stringValue": "hook_plugin_metrics"}},
+                {"key": "event.sequence", "value": {"intValue": "20"}},
+                {"key": "plugin_id", "value": {"stringValue": "example-plugin@example-market"}},
+                {"key": "example_metric", "value": {"intValue": "1"}}
+              ]
+            },
+            {
+              "timeUnixNano": "1767225621000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "claude_code.compaction"},
+              "attributes": [
+                {"key": "event.name", "value": {"stringValue": "compaction"}},
+                {"key": "event.sequence", "value": {"intValue": "21"}},
+                {"key": "trigger", "value": {"stringValue": "auto"}},
+                {"key": "pre_tokens", "value": {"intValue": "90000"}},
+                {"key": "post_tokens", "value": {"intValue": "12000"}},
+                {"key": "error", "value": {"stringValue": "Example compaction error"}}
+              ]
+            },
+            {
+              "timeUnixNano": "1767225622000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "claude_code.subagent_completed"},
+              "attributes": [
+                {"key": "event.name", "value": {"stringValue": "subagent_completed"}},
+                {"key": "event.sequence", "value": {"intValue": "22"}},
+                {"key": "agent_type", "value": {"stringValue": "example-agent"}},
+                {"key": "agent.source", "value": {"stringValue": "userSettings"}},
+                {"key": "total_tokens", "value": {"intValue": "4000"}},
+                {"key": "total_tool_uses", "value": {"intValue": "4"}}
+              ]
+            },
+            {
+              "timeUnixNano": "1767225623000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "claude_code.managed_settings_resolved"},
+              "attributes": [
+                {"key": "event.name", "value": {"stringValue": "managed_settings_resolved"}},
+                {"key": "event.sequence", "value": {"intValue": "23"}},
+                {"key": "managed_settings.sources", "value": {"arrayValue": {"values": [{"stringValue": "example-source"}]}}},
+                {"key": "managed_settings.helper.path", "value": {"stringValue": "/Users/demo/Deals/Example/helper"}},
+                {"key": "managed_settings.settings", "value": {"stringValue": "{\"env\":\"example\"}"}},
+                {"key": "managed_settings.resolved_sha256", "value": {"stringValue": "example-digest"}}
+              ]
+            },
+            {
+              "timeUnixNano": "1767225624000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "claude_code.feedback_survey"},
+              "attributes": [
+                {"key": "event.name", "value": {"stringValue": "feedback_survey"}},
+                {"key": "event.sequence", "value": {"intValue": "24"}},
+                {"key": "survey_type", "value": {"stringValue": "session"}},
+                {"key": "response", "value": {"stringValue": "example-answer"}}
+              ]
+            },
+            {
+              "timeUnixNano": "1767225625000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "claude_code.system_prompt"},
+              "attributes": [
+                {"key": "event.name", "value": {"stringValue": "system_prompt"}},
+                {"key": "event.sequence", "value": {"intValue": "25"}},
+                {"key": "system_prompt", "value": {"stringValue": "Example system prompt"}}
+              ]
+            },
+            {
+              "timeUnixNano": "1767225626000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "claude_code.auth"},
+              "attributes": [
+                {"key": "event.name", "value": {"stringValue": "auth"}},
+                {"key": "event.sequence", "value": {"intValue": "26"}},
+                {"key": "action", "value": {"stringValue": "login"}},
+                {"key": "auth_method", "value": {"stringValue": "oauth"}},
+                {"key": "error_category", "value": {"stringValue": "example"}}
+              ]
+            },
+            {
+              "timeUnixNano": "1767225627000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "claude_code.permission_mode_changed"},
+              "attributes": [
+                {"key": "event.name", "value": {"stringValue": "permission_mode_changed"}},
+                {"key": "event.sequence", "value": {"intValue": "27"}},
+                {"key": "from_mode", "value": {"stringValue": "default"}},
+                {"key": "to_mode", "value": {"stringValue": "plan"}}
+              ]
+            },
+            {
+              "timeUnixNano": "1767225628000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "claude_code.internal_error"},
+              "attributes": [
+                {"key": "event.name", "value": {"stringValue": "internal_error"}},
+                {"key": "event.sequence", "value": {"intValue": "28"}},
+                {"key": "error_name", "value": {"stringValue": "ExampleError"}}
+              ]
+            },
+            {
+              "timeUnixNano": "1767225629000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "claude_code.plugin_installed"},
+              "attributes": [
+                {"key": "event.name", "value": {"stringValue": "plugin_installed"}},
+                {"key": "event.sequence", "value": {"intValue": "29"}},
+                {"key": "marketplace.is_official", "value": {"stringValue": "false"}},
+                {"key": "install.trigger", "value": {"stringValue": "cli"}},
+                {"key": "has_hooks", "value": {"boolValue": true}},
+                {"key": "has_mcp", "value": {"boolValue": true}},
+                {"key": "host_owned_mcp", "value": {"boolValue": false}},
+                {"key": "skill_path_count", "value": {"intValue": "1"}},
+                {"key": "command_path_count", "value": {"intValue": "1"}},
+                {"key": "agent_path_count", "value": {"intValue": "1"}},
+                {"key": "safe_mode", "value": {"stringValue": "false"}},
+                {"key": "skill.kind", "value": {"stringValue": "workflow"}}
+              ]
+            },
+            {
+              "timeUnixNano": "1767225630000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "claude_code.at_mention"},
+              "attributes": [
+                {"key": "event.name", "value": {"stringValue": "at_mention"}},
+                {"key": "event.sequence", "value": {"intValue": "30"}},
+                {"key": "mention_type", "value": {"stringValue": "file"}}
+              ]
+            },
+            {
+              "timeUnixNano": "1767225631000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "claude_code.api_retries_exhausted"},
+              "attributes": [
+                {"key": "event.name", "value": {"stringValue": "api_retries_exhausted"}},
+                {"key": "event.sequence", "value": {"intValue": "31"}},
+                {"key": "error", "value": {"stringValue": "Failed on the Example deal"}},
+                {"key": "status_code", "value": {"intValue": "529"}},
+                {"key": "total_attempts", "value": {"intValue": "3"}},
+                {"key": "total_retry_duration_ms", "value": {"intValue": "4000"}}
+              ]
+            },
+            {
+              "timeUnixNano": "1767225632000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "claude_code.hook_execution_complete"},
+              "attributes": [
+                {"key": "event.name", "value": {"stringValue": "hook_execution_complete"}},
+                {"key": "event.sequence", "value": {"intValue": "32"}},
+                {"key": "hook_type", "value": {"stringValue": "command"}},
+                {"key": "hook_source", "value": {"stringValue": "userSettings"}},
+                {"key": "managed_only", "value": {"stringValue": "false"}},
+                {"key": "num_hooks", "value": {"intValue": "1"}},
+                {"key": "num_success", "value": {"intValue": "1"}},
+                {"key": "num_blocking", "value": {"intValue": "0"}},
+                {"key": "num_non_blocking_error", "value": {"intValue": "0"}},
+                {"key": "num_cancelled", "value": {"intValue": "0"}},
+                {"key": "num_outputs_persisted", "value": {"intValue": "0"}},
+                {"key": "total_duration_ms", "value": {"intValue": "9"}},
+                {"key": "stdout_chars", "value": {"intValue": "10"}},
+                {"key": "additional_context_chars", "value": {"intValue": "0"}},
+                {"key": "system_message_chars", "value": {"intValue": "0"}},
+                {"key": "initial_user_message_chars", "value": {"intValue": "0"}}
+              ]
+            },
+            {
+              "timeUnixNano": "1767225633000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "claude_code.retention_sweep"},
+              "attributes": [
+                {"key": "event.name", "value": {"stringValue": "retention_sweep"}},
+                {"key": "event.sequence", "value": {"intValue": "33"}},
+                {"key": "result", "value": {"stringValue": "complete"}},
+                {"key": "period_days", "value": {"stringValue": "30"}},
+                {"key": "used_default", "value": {"stringValue": "true"}},
+                {"key": "skip_reason", "value": {"stringValue": "settings_unknowable"}},
+                {"key": "transcripts_deleted", "value": {"intValue": "1"}},
+                {"key": "transcripts_exempted_desktop", "value": {"intValue": "0"}},
+                {"key": "session_files_deleted", "value": {"intValue": "1"}},
+                {"key": "artifacts_deleted", "value": {"intValue": "0"}},
+                {"key": "files_retained_fresh", "value": {"intValue": "2"}},
+                {"key": "files_past_cutoff", "value": {"intValue": "1"}},
+                {"key": "error_count", "value": {"intValue": "0"}}
+              ]
+            },
+            {
+              "timeUnixNano": "1767225634000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "claude_code.safety_event"},
+              "attributes": [
+                {"key": "event.name", "value": {"stringValue": "safety_event"}},
+                {"key": "event.sequence", "value": {"intValue": "34"}},
+                {"key": "reason_code", "value": {"stringValue": "example_reason"}},
+                {"key": "reason_type", "value": {"stringValue": "rule"}},
+                {"key": "rule_source", "value": {"stringValue": "userSettings"}},
+                {"key": "grant_scope", "value": {"stringValue": "once"}},
+                {"key": "circuit_breaker", "value": {"stringValue": "false"}},
+                {"key": "tool_class", "value": {"stringValue": "shell"}},
+                {"key": "sandbox_violation_count", "value": {"stringValue": "0"}},
+                {"key": "sandbox_enabled", "value": {"stringValue": "true"}}
+              ]
+            },
+            {
+              "timeUnixNano": "1767225635000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "claude_code.managed_settings_resolved"},
+              "attributes": [
+                {"key": "event.name", "value": {"stringValue": "managed_settings_resolved"}},
+                {"key": "event.sequence", "value": {"intValue": "35"}},
+                {"key": "managed_settings.trigger", "value": {"stringValue": "refused"}},
+                {"key": "managed_settings.source_behavior", "value": {"stringValue": "merge"}},
+                {"key": "managed_settings.helper.state", "value": {"stringValue": "ok"}},
+                {"key": "managed_settings.helper.applied", "value": {"stringValue": "output"}},
+                {"key": "managed_settings.helper.entry", "value": {"stringValue": "policyHelper"}},
+                {"key": "managed_settings.settings_truncated", "value": {"boolValue": false}},
+                {"key": "error.type", "value": {"stringValue": "policy_invalid"}}
+              ]
+            },
+            {
+              "timeUnixNano": "1767225636000000000",
+              "severityText": "INFO",
+              "body": {"stringValue": "claude_code.subagent_completed"},
+              "attributes": [
+                {"key": "event.name", "value": {"stringValue": "subagent_completed"}},
+                {"key": "event.sequence", "value": {"intValue": "36"}},
+                {"key": "is_built_in", "value": {"boolValue": false}},
+                {"key": "is_async", "value": {"boolValue": false}},
+                {"key": "final_model", "value": {"stringValue": "claude-fake-model"}},
+                {"key": "model_swapped", "value": {"boolValue": false}},
+                {"key": "precompute_reuse", "value": {"stringValue": "hit"}},
+                {"key": "event_type", "value": {"stringValue": "responded"}},
+                {"key": "appearance_id", "value": {"stringValue": "example-appearance"}},
+                {"key": "enabled_via_override", "value": {"boolValue": false}},
+                {"key": "trace_id", "value": {"stringValue": "example-trace"}},
+                {"key": "span_id", "value": {"stringValue": "example-span"}}
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -5,8 +5,8 @@ receives telemetry from Cowork (Claude) and fans it out into **two Honeycomb
 datasets at once**:
 
 - **`cowork-raw`** - everything, untouched, tagged `redaction.state=raw`
-- **`cowork-redacted`** - the same events with sensitive fields stripped or
-  hashed, tagged `redaction.state=redacted`
+- **`cowork-redacted`** - the same events, limited to an allowlist of
+  non-content fields with the email hashed, tagged `redaction.state=redacted`
 
 The same `prompt.id` lands in both datasets, so you can pull up a redacted event
 and its raw counterpart side by side.
@@ -24,11 +24,45 @@ a dataset that more people can query. Rather than choose one or the other, the
 collector duplicates each incoming log into two pipelines:
 
 - The **raw** pipeline changes nothing - it just tags the event.
-- The **redacted** pipeline deletes the sensitive attributes (`prompt`,
-  `tool_input`, `tool_parameters`), hashes `user.email` so it stays correlatable
-  but not readable, and tags the event.
+- The **redacted** pipeline keeps only an allowlist of fields, hashes
+  `user.email` so it stays correlatable but not readable, and tags the event.
 
 Access to each dataset can then be governed independently in Honeycomb.
+
+## What the redacted pipeline removes
+
+The redacted pipeline drops every field that isn't listed in `allowed_keys`. That
+includes fields Anthropic adds later, so a new one can't leak by default. The
+tradeoff is that a useful new field stays hidden until you add it.
+
+| Removed | Examples |
+| ------- | -------- |
+| Content | `prompt`, `prompt_text`, `response`, `error`, `tool_input`, `tool_parameters`, raw API bodies, the log body text |
+| Paths | `workspace.host_paths` |
+| Personal data | `process.owner`, `host.name`, `user.groups`, `user.id` |
+| Names that can identify a client or project | `vcs.*`, command, skill, plugin and MCP server names, custom resource attributes |
+
+It keeps session, prompt and account IDs, the model, cost, tokens, durations,
+sizes, tool names and approval decisions. Two limits to know about:
+
+- `user.account_id` and `user.account_uuid` are kept for analytics. They aren't
+  readable, but a Claude admin can look up the person behind them.
+- `prompt.id` is the same in both datasets, so anyone who can read both can link
+  a redacted event to its raw content.
+
+To keep another field, add its exact name to `allowed_keys` in the config.
+
+### What Cowork sends
+
+Current versions of Claude Desktop send metadata only. Prompts, replies and tool
+details are sent only when content capture is turned on, for example with the
+`otlpContentCapture` key on a device. Some older versions can send content when
+that key isn't set.
+
+Connected folder paths (`workspace.host_paths`) and API error text are sent
+whatever the content setting. So is `user.email` when people sign in with a
+Claude account, although it can be missing from cloud sessions. See Anthropic's
+[Cowork monitoring reference](https://claude.com/docs/cowork/monitoring).
 
 ## How it works
 
@@ -65,6 +99,7 @@ Environment variables (see [`.env.example`](./.env.example)):
 | -------------------- | ------------------------------------------------------------- |
 | `HONEYCOMB_API_KEY`  | Honeycomb ingest key, sent as `x-honeycomb-team`.             |
 | `OTEL_INGEST_TOKEN`  | Shared secret required in the `Authorization: Bearer` header. |
+| `REDACTION_HMAC_KEY` | Key for hashing `user.email`, at least 32 bytes. The collector won't start without it. |
 
 Copy the template and fill it in:
 
