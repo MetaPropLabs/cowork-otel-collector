@@ -23,7 +23,6 @@ processors:
   memory_limiter:
     check_interval: 1s
     limit_mib: 256
-  batch: {}
 
   # RAW branch: tag only, change nothing
   attributes/tag_raw:
@@ -46,29 +45,100 @@ processors:
         value: cowork-redacted
         action: upsert
 
-  # REDACTED branch: strip the sensitive fields, then tag
-  attributes/redact:
+  # REDACTED branch: keep only the fields listed here and drop everything else,
+  # so a field Anthropic adds later stays out until someone adds it on purpose.
+  # The list applies to log attributes and resource attributes alike.
+  redaction/allowlist:
+    allow_all_keys: false
+    allowed_keys:
+      # Correlation
+      - event.name
+      - event.sequence
+      - event.timestamp
+      - prompt.id
+      - request_id
+      - session.id
+      - tool_use_id
+      # Identity: the email is hashed below. The account IDs are not readable,
+      # but a Claude admin can still look up the person behind them.
+      - organization.id
+      - user.account_id
+      - user.account_uuid
+      - user.email
+      # Model, cost and performance
+      - attempt
+      - cost_usd
+      - duration_ms
+      - model
+      - prompt_length
+      - response_length
+      - speed
+      - status_code
+      - success
+      - terminal.type
+      # Tokens
+      - cache_creation_1h_tokens
+      - cache_creation_5m_tokens
+      - cache_creation_tokens
+      - cache_read_tokens
+      - input_tokens
+      - output_tokens
+      - post_tokens
+      - pre_tokens
+      - total_tokens
+      # Tools and approvals
+      - classifier_verdict
+      - decision
+      - decision_source
+      - decision_type
+      - mcp_server_scope
+      - permission_mode
+      - source
+      - tool_name
+      - tool_result_size_bytes
+      - tool_source
+      # Resource attributes
+      - host.arch
+      - os.type
+      - os.version
+      - service.version
+    # Replace the email with a keyed hash. It stays correlatable, and a staff
+    # list is not enough to reverse it without the key.
+    blocked_key_patterns:
+      - "^user\\.email$"
+    hash_function: hmac-sha256
+    hmac_key: ${env:REDACTION_HMAC_KEY}   # at least 32 bytes
+    summary: silent
+
+  # The allowlist does not cover a plain-text log body, so replace the body with
+  # the event name. Clearing it first means a record with no event name ends up
+  # with an empty body. On error the batch is dropped, never passed through.
+  transform/body:
+    error_mode: propagate
+    log_statements:
+      - set(log.body, "")
+      - set(log.body, log.attributes["event.name"])
+
+  attributes/tag_redacted:
     actions:
-      - key: prompt            # full prompt text
-        action: delete
-      - key: tool_input        # file paths, URLs, command args
-        action: delete
-      - key: tool_parameters   # tool/MCP parameters
-        action: delete
-      - key: user.email        # keep correlatable but not readable
-        action: hash
       - key: redaction.state
         value: "redacted"
         action: upsert
 
+# Each exporter batches in its own in-memory queue. EU teams set
+# HONEYCOMB_ENDPOINT to https://api.eu1.honeycomb.io.
 exporters:
-  otlphttp/raw:
-    endpoint: https://api.honeycomb.io
+  otlp_http/raw:
+    endpoint: ${env:HONEYCOMB_ENDPOINT:-https://api.honeycomb.io}
+    sending_queue:
+      batch: {}
     headers:
       x-honeycomb-team: ${env:HONEYCOMB_API_KEY}
       x-honeycomb-dataset: cowork-raw
-  otlphttp/redacted:
-    endpoint: https://api.honeycomb.io
+  otlp_http/redacted:
+    endpoint: ${env:HONEYCOMB_ENDPOINT:-https://api.honeycomb.io}
+    sending_queue:
+      batch: {}
     headers:
       x-honeycomb-team: ${env:HONEYCOMB_API_KEY}
       x-honeycomb-dataset: cowork-redacted
@@ -78,9 +148,10 @@ service:
   pipelines:
     logs/raw:
       receivers: [otlp]
-      processors: [memory_limiter, attributes/tag_raw, resource/name_raw, batch]
-      exporters: [otlphttp/raw]
+      processors: [memory_limiter, attributes/tag_raw, resource/name_raw]
+      exporters: [otlp_http/raw]
     logs/redacted:
       receivers: [otlp]
-      processors: [memory_limiter, attributes/redact, resource/name_redacted, batch]
-      exporters: [otlphttp/redacted]
+      # The tags come after the allowlist, which would otherwise remove them.
+      processors: [memory_limiter, redaction/allowlist, transform/body, attributes/tag_redacted, resource/name_redacted]
+      exporters: [otlp_http/redacted]

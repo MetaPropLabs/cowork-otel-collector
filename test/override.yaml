@@ -1,0 +1,14 @@
+# Merged over the real config by scripts/test-redaction.sh. It swaps only the
+# exporters, so the receiver, auth and processors under test are the real ones.
+exporters:
+  file/raw:
+    path: /out/raw.jsonl
+  file/redacted:
+    path: /out/redacted.jsonl
+
+service:
+  pipelines:
+    logs/raw:
+      exporters: [file/raw]
+    logs/redacted:
+      exporters: [file/redacted]
