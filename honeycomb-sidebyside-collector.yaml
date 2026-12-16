@@ -23,7 +23,6 @@ processors:
   memory_limiter:
     check_interval: 1s
     limit_mib: 256
-  batch: {}
 
   # RAW branch: tag only, change nothing
   attributes/tag_raw:
@@ -126,14 +125,20 @@ processors:
         value: "redacted"
         action: upsert
 
+# Each exporter batches in its own in-memory queue. EU teams set
+# HONEYCOMB_ENDPOINT to https://api.eu1.honeycomb.io.
 exporters:
-  otlphttp/raw:
-    endpoint: https://api.honeycomb.io
+  otlp_http/raw:
+    endpoint: ${env:HONEYCOMB_ENDPOINT:-https://api.honeycomb.io}
+    sending_queue:
+      batch: {}
     headers:
       x-honeycomb-team: ${env:HONEYCOMB_API_KEY}
       x-honeycomb-dataset: cowork-raw
-  otlphttp/redacted:
-    endpoint: https://api.honeycomb.io
+  otlp_http/redacted:
+    endpoint: ${env:HONEYCOMB_ENDPOINT:-https://api.honeycomb.io}
+    sending_queue:
+      batch: {}
     headers:
       x-honeycomb-team: ${env:HONEYCOMB_API_KEY}
       x-honeycomb-dataset: cowork-redacted
@@ -143,10 +148,10 @@ service:
   pipelines:
     logs/raw:
       receivers: [otlp]
-      processors: [memory_limiter, attributes/tag_raw, resource/name_raw, batch]
-      exporters: [otlphttp/raw]
+      processors: [memory_limiter, attributes/tag_raw, resource/name_raw]
+      exporters: [otlp_http/raw]
     logs/redacted:
       receivers: [otlp]
       # The tags come after the allowlist, which would otherwise remove them.
-      processors: [memory_limiter, redaction/allowlist, transform/body, attributes/tag_redacted, resource/name_redacted, batch]
-      exporters: [otlphttp/redacted]
+      processors: [memory_limiter, redaction/allowlist, transform/body, attributes/tag_redacted, resource/name_redacted]
+      exporters: [otlp_http/redacted]

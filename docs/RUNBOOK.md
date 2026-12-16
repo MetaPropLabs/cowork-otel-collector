@@ -2,149 +2,195 @@
 
 Follow this top to bottom. End state: Cowork streams events to one collector on Cloud Run, which fans them into two Honeycomb datasets, `cowork-raw` and `cowork-redacted`, that you view side by side.
 
-Time: ~30 minutes the first time. Cost: effectively $0 (Cloud Run idles at zero, Honeycomb free tier).
+Time: about 30 minutes the first time, plus however long your device management tool takes to apply the setting in Step 6.
 
-You will run all commands in your own terminal (or Google Cloud Shell), because they use your Google login. Claude cannot run these for you.
+Cost: usually free for a short demo. The deploy command keeps the CPU on for as long as an instance is running, which can be up to 15 minutes after the last request. Cloud Run's monthly free tier covers 240,000 vCPU-seconds of that, or about 66 hours at 1 vCPU. Steady traffic from many people can go past it, so check [Cloud Run pricing](https://cloud.google.com/run/pricing) and [Honeycomb pricing](https://www.honeycomb.io/pricing) before a wider rollout.
+
+Run the commands in your own terminal or in Google Cloud Shell, because they use your Google login.
 
 ---
 
 ## Prerequisites checklist
-- [ ] A Google Cloud project with billing enabled. (Console > create project, confirm billing.)
-- [ ] `gcloud` CLI installed and logged in, OR just open Google Cloud Shell in the browser (gcloud is preinstalled there).
+- [ ] A Google Cloud project with billing enabled.
+- [ ] The `gcloud` CLI installed and logged in, or Google Cloud Shell, where it is preinstalled.
 - [ ] A free Honeycomb account.
-- [ ] The two files from this folder: `collector-config.yaml` and the `Dockerfile` you create in Step 2.
+- [ ] Permission to change your Claude organization's settings.
+- [ ] One demo computer with Claude Desktop 1.15962.0 or later, and a device management tool that can deploy a setting to it (Step 6).
 
 ---
 
-## Step 1 — Honeycomb key
+## Step 1: Honeycomb key
 1. Create a free team at honeycomb.io.
-2. Account/Environment settings > API Keys > copy the ingest key. This is your `HONEYCOMB_API_KEY`.
-3. Datasets `cowork-raw` and `cowork-redacted` create themselves on first event. Nothing to set up.
+2. In your environment's settings, under API Keys, create an **ingest key**. Turn on **Can create services/datasets** as you create it, because that permission can't be changed later. This key is your `HONEYCOMB_API_KEY`.
+3. The datasets `cowork-raw` and `cowork-redacted` create themselves on the first event.
+
+If your Honeycomb team is in the EU region, also set `HONEYCOMB_ENDPOINT` in Step 5.
 
 ---
 
-## Step 2 — Put the build files in one folder
-Put `collector-config.yaml` (already in this outputs folder) in an empty working directory, then create a `Dockerfile` beside it:
+## Step 2: Get the code
+```bash
+git clone https://github.com/MetaPropLabs/cowork-otel-collector.git
+cd cowork-otel-collector
+```
+The [`Dockerfile`](../Dockerfile) packages [`honeycomb-sidebyside-collector.yaml`](../honeycomb-sidebyside-collector.yaml) into a pinned collector image. The config listens on `:8080`, the port Cloud Run sends traffic to.
 
-```dockerfile
-# Pinned to a specific release for reproducible builds (verified latest 2026-06-18).
-FROM otel/opentelemetry-collector-contrib:0.154.0
-COPY collector-config.yaml /etc/otelcol/config.yaml
-CMD ["--config=/etc/otelcol/config.yaml"]
+If you have Docker, you can check the redaction before deploying. The test uses fake data and sends nothing to Honeycomb:
+```bash
+scripts/test-redaction.sh
 ```
 
-A ready-made `Dockerfile` with this content is already in this outputs folder, so you can just use it.
-
-The collector config listens on `:8080` because Cloud Run routes inbound 443 to the container's port. Leave it at 8080 for Cloud Run.
-
 ---
 
-## Step 3 — One-time gcloud setup
+## Step 3: One-time gcloud setup
 ```bash
 gcloud auth login
 gcloud config set project YOUR_PROJECT_ID
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com \
+  artifactregistry.googleapis.com secretmanager.googleapis.com
 ```
-On the first deploy, gcloud will offer to enable the Cloud Run, Cloud Build, and Artifact Registry APIs. Say yes.
+Source deploys build and run as the Compute Engine default service account. On a new project, let it build:
+```bash
+PROJECT_ID="$(gcloud config get-value project)"
+PROJECT_NUMBER="$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')"
+SERVICE_ACCOUNT="$PROJECT_NUMBER-compute@developer.gserviceaccount.com"
+
+gcloud projects add-iam-policy-binding "$PROJECT_ID" \
+  --member="serviceAccount:$SERVICE_ACCOUNT" --role=roles/cloudbuild.builds.builder
+```
 
 ---
 
-## Step 4 — Create two secrets in Secret Manager
-The collector needs two values: the Honeycomb key (downstream auth) and an ingest token (the gate that authenticates Cowork to the collector). Both go in Secret Manager so neither sits in plaintext service config.
+## Step 4: Create three secrets
+The collector won't start unless the ingest token and the hash key are set.
 ```bash
-gcloud services enable secretmanager.googleapis.com
+# 1) Honeycomb ingest key. Paste it at the prompt; it isn't shown or saved in your shell history.
+read -rs HONEYCOMB_KEY && printf '%s' "$HONEYCOMB_KEY" | gcloud secrets create honeycomb-key --data-file=-
+unset HONEYCOMB_KEY
 
-# 1) Honeycomb ingest key
-printf "YOUR_HONEYCOMB_KEY" | gcloud secrets create honeycomb-key --data-file=-
-
-# 2) A random ingest token Cowork will present. Generate and store it:
+# 2) The token Cowork presents to the collector
 openssl rand -hex 32 | tr -d '\n' | gcloud secrets create otel-ingest-token --data-file=-
 
-# Print the token so you can paste it into Cowork in Step 6:
-gcloud secrets versions access latest --secret=otel-ingest-token; echo
+# 3) The key that hashes user.email in the redacted dataset
+openssl rand -hex 32 | tr -d '\n' | gcloud secrets create redaction-hmac-key --data-file=-
 ```
-Keep that token handy. It is the bearer token Cowork sends, and the collector rejects any request without it.
+Let the service read them, in the same terminal as Step 3:
+```bash
+for SECRET in honeycomb-key otel-ingest-token redaction-hmac-key; do
+  gcloud secrets add-iam-policy-binding "$SECRET" \
+    --member="serviceAccount:$SERVICE_ACCOUNT" --role=roles/secretmanager.secretAccessor
+done
+```
 
 ---
 
-## Step 5 — Deploy
-From the folder with the Dockerfile and yaml:
+## Step 5: Deploy
+From the repo folder:
 ```bash
 gcloud run deploy cowork-otel-collector \
   --source . \
   --region us-east1 \
-  --allow-unauthenticated \
   --port 8080 \
-  --set-secrets HONEYCOMB_API_KEY=honeycomb-key:latest,OTEL_INGEST_TOKEN=otel-ingest-token:latest
+  --memory 512Mi \
+  --max-instances 2 \
+  --no-cpu-throttling \
+  --no-invoker-iam-check \
+  --set-secrets HONEYCOMB_API_KEY=honeycomb-key:1,OTEL_INGEST_TOKEN=otel-ingest-token:1,REDACTION_HMAC_KEY=redaction-hmac-key:1
 ```
+For a Honeycomb EU team, add `--set-env-vars HONEYCOMB_ENDPOINT=https://api.eu1.honeycomb.io`.
 
-About `--allow-unauthenticated`: it disables Cloud Run's *Google IAM* gate, which is required because Cowork cannot present a Google identity token. It does NOT mean the endpoint is open. The collector enforces its own bearer-token check (the `OTEL_INGEST_TOKEN` above), so any request without the matching `Authorization: Bearer` header is rejected at the collector. That token check is your real auth boundary.
+What the less obvious flags do:
+- **`--no-cpu-throttling`** keeps the CPU on between requests. The collector answers Cowork first and sends to Honeycomb a moment later. Without this flag Cloud Run can pause it in between, and events can be delayed or lost.
+- **`--no-invoker-iam-check`** turns off Google's own sign-in check, because Cowork can't present a Google identity token. The endpoint still isn't open: the collector rejects any request without the matching `Authorization: Bearer` header. That token is your auth boundary. This is [Google's recommended way](https://docs.cloud.google.com/run/docs/authenticating/public) to make a service public, and it works in organizations that block public access bindings.
+- **`:1`** pins each secret to a version, as [Google recommends](https://docs.cloud.google.com/run/docs/configuring/services/secrets) for secrets used as environment variables. If a secret already existed, use its current version number.
 
-What happens: Cloud Build packages the Dockerfile into a container image, pushes it to Artifact Registry, and Cloud Run boots the first revision. It prints a URL like:
+The command prints a URL like this, which is your collector endpoint:
 ```
 https://cowork-otel-collector-xxxx.us-east1.run.app
 ```
-Copy that URL. That is your collector endpoint.
 
 ---
 
-## Step 6 — Point Cowork at it
-Admin settings > Cowork:
-- OTLP endpoint: the Cloud Run URL (no port; 443 maps to the container's 8080)
-- OTLP protocol: `http/protobuf`
-- OTLP headers: `Authorization=Bearer <the otel-ingest-token from Step 4>`
-- Save.
-- Start a NEW Cowork session. Settings load at session start, so existing sessions will not pick this up.
-- If your org has network egress restrictions on, add the Cloud Run domain under Admin settings > Capabilities > Network egress, or events are silently dropped.
+## Step 6: Point Cowork at it
+
+### Connect the organization
+In Claude, go to **Organization settings > Data and privacy > Monitoring** and open the Cowork item:
+- **OTLP endpoint:** the Cloud Run URL, with no port
+- **OTLP protocol:** `http/protobuf`
+- **OTLP headers:** `Authorization=Bearer <token>`. Print the token with:
+  ```bash
+  gcloud secrets versions access 1 --secret=otel-ingest-token; echo
+  ```
+
+Save. This applies to the whole organization, so everyone's Cowork metadata starts flowing to both datasets, including emails and folder paths in `cowork-raw`. Cowork adds the collector to its own network allowlist.
+
+### Turn on content for the demo computer only
+By default, current versions of Claude Desktop send metadata only. Prompts and tool details are missing from **both** datasets, so there is little to compare.
+
+With your device management tool, set this managed key for Claude Desktop (`com.anthropic.claudefordesktop` on macOS) on the demo computer:
+
+| Key | Value |
+| --- | ----- |
+| `otlpContentCapture` | `["userPrompts","toolDetails"]` |
+
+`userPrompts` also turns on Claude's replies. Anthropic documents [the key](https://claude.com/docs/cowork/monitoring) and [where it goes on each operating system](https://claude.com/docs/third-party/claude-desktop/configuration-format.md).
+
+> **Leave the Content capture checkboxes in Organization settings alone for a demo.** They apply to everyone, and would send the whole organization's prompts to `cowork-raw`.
+
+Quit and reopen Claude Desktop, then start a **new** Cowork session. Sessions that are already running keep their old settings.
 
 ---
 
-## Step 7 — Verify
-1. In Cowork, run any prompt (e.g. "list files in this folder").
-2. Check the collector is receiving:
+## Step 7: Verify
+1. In Cowork on the demo computer, run any prompt, for example "list files in this folder".
+2. Check the collector's logs for errors. It doesn't log each event, so no output after startup is normal:
    ```bash
    gcloud run services logs read cowork-otel-collector --region us-east1
    ```
-3. In Honeycomb, open the `cowork-raw` dataset. You should see `user_prompt`, `tool_result`, `api_request` events with a `prompt` field populated.
-4. Open `cowork-redacted`. Same events, same `prompt.id`, but `prompt` / `tool_input` are gone and `user.email` is hashed.
+3. In Honeycomb, open `cowork-raw`. You should see `user_prompt`, `tool_result` and `api_request` events, with `prompt` filled in.
+4. Open `cowork-redacted`. The same events are there with the same `prompt.id`. `prompt`, `response`, `tool_input`, `error` and `workspace.host_paths` are gone, and `user.email` is a hash.
 
 ### The side-by-side
-Open both datasets in two tabs, grab the `prompt.id` from any event, and query each with `prompt.id = <that id>`. Identical event, sensitive columns present in one and stripped in the other. That is the demo.
+Open both datasets in two tabs, take the `prompt.id` from any event, and query each with `prompt.id = <that id>`. It is the same event, with the sensitive columns present in one and missing from the other. That is the demo.
 
 ---
 
 ## Updating later
-Edit `collector-config.yaml`, rerun the Step 5 deploy command. That creates a new revision live in seconds. To roll back, use the Revisions tab in the Console (or `gcloud run services update-traffic`) to send traffic to the prior revision.
+Edit the config, run `scripts/test-redaction.sh`, then rerun the Step 5 command. To roll back, send traffic to the prior revision from the Revisions tab in the Console, or with `gcloud run services update-traffic`.
 
-## Tear down (stops everything)
+**Keeping another field.** Add its exact name to `allowed_keys` in `honeycomb-sidebyside-collector.yaml`. Add it to `test/fixtures/claude-events.json` and `test/expected-redacted-fields.txt` too, or the test fails.
+
+**Rotating a secret.** Add a new version, for example:
+```bash
+openssl rand -hex 32 | tr -d '\n' | gcloud secrets versions add otel-ingest-token --data-file=-
+```
+Then redeploy with the new version number in `--set-secrets`. For the ingest token, update the header in Claude's settings straight after, because events are rejected until the two match. Changing `redaction-hmac-key` changes every email hash, so new events no longer line up with old ones.
+
+## Tear down
+First clear the endpoint in Claude's Monitoring settings, so Cowork stops sending. Then:
 ```bash
 gcloud run services delete cowork-otel-collector --region us-east1
+for SECRET in honeycomb-key otel-ingest-token redaction-hmac-key; do
+  gcloud secrets delete "$SECRET"
+done
 ```
+Remove the `otlpContentCapture` key from the demo computer. The datasets stay in Honeycomb until you delete them there.
 
 ---
 
 ## Troubleshooting
-- **No events anywhere.** Did you start a NEW Cowork session after saving settings? Old sessions don't reload config.
-- **No events, egress on.** Allowlist the Cloud Run domain under Capabilities > Network egress.
-- **Collector logs show auth 401 from Honeycomb.** Key wrong or secret not mounted. Re-check `HONEYCOMB_API_KEY`.
-- **First event after idle is slow.** Cold start while Cloud Run spins an instance up from zero. Normal. Ignore for a demo.
-- **Browser GET to the URL 404s.** Expected. The collector only answers OTLP POSTs on `/v1/logs`, not a root GET.
-- **Events rejected / 401 at the collector.** The `Authorization: Bearer` header in Cowork doesn't match `OTEL_INGEST_TOKEN`. Re-print the token with `gcloud secrets versions access latest --secret=otel-ingest-token` and paste it exactly.
-- **Rotating the token later.** Add a new secret version (`... | gcloud secrets versions add otel-ingest-token --data-file=-`), redeploy, update the header in Cowork.
-- **Deploy warns "Setting IAM policy failed ... allUsers", and the URL returns a Google `403 Forbidden` HTML page.** Your Google org enforces Domain Restricted Sharing, which blocks the `allUsers` binding that `--allow-unauthenticated` needs. Google's recommended fix for this is to disable the Cloud Run Invoker IAM check on the service (needs `roles/run.admin`, no org-policy change):
-  ```bash
-  gcloud run services update cowork-otel-collector --region=us-east1 --no-invoker-iam-check
-  ```
-  This makes the service publicly reachable without an `allUsers` binding. The collector's own bearer-token check is still your auth boundary. Re-enable later with `--invoker-iam-check` if needed.
-  - **After disabling the invoker check, drop `--allow-unauthenticated` from future deploys.** It's now redundant and will keep printing a harmless "Setting IAM policy failed ... allUsers" warning on every deploy because DRS blocks the binding. The disabled invoker check (which persists across deploys) is what keeps the service public. Verify public access any time with a GET to the URL: the collector's `401` (missing auth header) means open; a Google `403` HTML page means re-locked.
-- **First-deploy IAM gaps.** Source deploys build/run as the Compute Engine default service account. On a new project grant it `roles/cloudbuild.builds.builder` (build) and `roles/secretmanager.secretAccessor` on each secret (runtime) before deploy succeeds.
+- **No events anywhere.** Start a new Cowork session after saving the settings. Then check that the endpoint starts with `https://` and has no port.
+- **Events arrive, but `prompt` is missing from `cowork-raw`.** Content capture isn't on for that computer. Check the key from Step 6, quit and reopen Claude Desktop, and start a new session.
+- **The collector returns 401.** The `Authorization: Bearer` header doesn't match `OTEL_INGEST_TOKEN`. Print the token again with the Step 6 command and paste it exactly.
+- **Opening the URL in a browser shows 401.** Expected. It means the service is reachable and the collector's token check is working.
+- **The URL shows a Google `403 Forbidden` page.** Google's sign-in check is on again. Turn it off with `gcloud run services update cowork-otel-collector --region us-east1 --no-invoker-iam-check`, which needs `roles/run.admin`.
+- **The collector logs show 401 from Honeycomb.** The ingest key is wrong, or your team is in the EU region and `HONEYCOMB_ENDPOINT` isn't set.
+- **Honeycomb accepts the key, but no datasets appear.** The ingest key can't create datasets. Create a new key with that permission (Step 1).
+- **The deploy fails and the logs show `hmac_key must not be empty` or `no bearer token provided`.** A secret isn't mounted. Check `--set-secrets` in the deploy command.
+- **The deploy fails with a permission error on a build or a secret.** Repeat the role commands in Steps 3 and 4.
+- **The first event after a quiet period is slow.** Cloud Run is starting an instance. This is normal.
 
 ---
 
-## What the redaction does (edit to taste, in the yaml)
-- `prompt` deleted
-- `tool_input` deleted
-- `tool_parameters` deleted
-- `user.email` hashed (still correlatable, not readable)
-- everything else passes through unchanged
-
-Swap a `delete` for a transform-processor `replace_pattern` if you want partial masking instead of full removal.
+## What the redaction does
+The redacted pipeline keeps only the fields listed under `allowed_keys` and drops everything else, including fields Anthropic adds later. It replaces `user.email` with a keyed hash, and replaces the log body with the event name. The [README](../README.md#what-the-redacted-pipeline-removes) lists what is removed and why.
